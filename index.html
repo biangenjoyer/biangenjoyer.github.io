@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Lumen pass (sample)</title>
+<meta name="claude:search" content="A phone-sized digital membership card for a fictional student perks brand called Lumen. A light grey landscape card with logo, student ID, card number, name, birth date, discounts-valid-thru date, a verified-by box and partner badges; swipe sideways to a second page with details and a decorative barcode. Similar to a student discount card wallet app, installable on iPhone as a home screen web app.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/*
+VOICE: plain, official-looking wallet card; quiet grey plastic, crisp black type.
+IDEA: a printed landscape discount card you hold up at a till.
+PICTURE: the card itself, turned upright, two pages you swipe between.
+COLOUR and TYPE: grey card #ececec, ink #111, Lumen cobalt #2346ff and coral #ff6a4d; Helvetica Neue on the card, light wordmark.
+LAYOUT: black screen, upright card centred, page dots and a round close button below.
+*/
+:root{--cw:min(52dvh,calc((100vw - 48px) * 1.586),760px);--control-gap:max(0px,calc(46dvh - var(--cw) / 2 - 100px));--close-gap:calc(var(--control-gap) + var(--control-gap) / 2 - var(--control-gap) / 10);color-scheme:dark;--bg:#000;--ink:#f2f2f4;--mute:#8e8e96;--sheet:#1c1c1f;--line:#3a3a40;--blue:#2346ff;--coral:#ff6a4d}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.app{position:relative;top:-1vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pager{flex:none;height:var(--cw);width:100%;display:grid;place-items:center;touch-action:none}
+.slide{grid-area:1/1;display:none;place-items:center}
+.slide.on{display:grid}
+.holder{position:relative;width:calc(var(--cw) / 1.586);height:var(--cw)}
+.card{cursor:pointer;position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:1.586;transform:translate(-50%,-50%) rotate(90deg);-webkit-touch-callout:none}
+.page-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ring{left:86cqw;top:48cqw;width:22.7cqw;height:22.7cqw;margin:-11.35cqw 0 0 -11.35cqw;border-radius:50%;border:2.2cqw solid rgba(255,138,40,.6);display:grid;place-items:center;opacity:0;animation:pulse 2.25s ease-out .1s infinite backwards;pointer-events:auto;cursor:pointer;z-index:2}
+.ring::after{content:"";width:9cqw;height:9cqw;border-radius:50%;border:2.2cqw solid rgba(255,138,40,.6)}
+@keyframes pulse{0%{transform:scale(.7);opacity:0}25%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+.card-codes{position:absolute;inset:0;white-space:nowrap;font:400 3.84cqw/1 Arial,sans-serif;letter-spacing:.04em;color:#111;text-shadow:0 1px 2px rgba(255,255,255,.85);pointer-events:none}
+.card-codes span{position:absolute;left:6cqw;white-space:nowrap}
+.card-codes .field-id{top:56.5cqw}
+.card-codes .field-first{top:49.5cqw}
+.card-codes .field-surname{top:43.5cqw}
+.card-number{top:32.5cqw;left:6cqw;font-family:Arial,sans-serif;font-size:6.2208cqw;font-weight:400;transform:scale(.9,.88);transform-origin:left center}
+.slide:nth-child(2) .card-codes{font-size:3.65cqw}
+.slide:nth-child(2) .card-codes .card-number{font-size:5.91cqw}
+.slide:first-child .card-codes span{left:4cqw}
+.slide:first-child .card-codes .field-id{top:52.4cqw}
+.slide:first-child .card-codes .field-first{top:46.4cqw}
+.slide:first-child .card-codes .field-surname{top:41.4cqw}
+.slide:first-child .card-codes .card-number{top:32.5cqw}
+.slide:nth-child(2) .card-codes span{left:5.8cqw}
+.slide:nth-child(2) .card-codes .field-id{top:53.6cqw}
+.slide:nth-child(2) .card-codes .field-first{top:47.1cqw}
+.slide:nth-child(2) .card-codes .field-surname{top:41.6cqw}
+.slide:nth-child(2) .card-codes .card-number{top:33.7cqw}
+.pv{position:absolute;left:calc(50% - var(--cw) / 3.172 - 20px);top:calc(50% + var(--cw) / 2);transform-origin:0 0;transform:rotate(90deg) translate(-100%,-50%);display:flex;align-items:center;gap:8px;font:14px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;white-space:nowrap}
+.pv svg{width:20px;height:20px;transform:rotate(-90deg)}
+.dots{position:absolute;left:50%;top:calc(50% + var(--cw) / 2 + 12px);transform:translateX(-50%);display:flex;gap:4px}
+.dots button{width:28px;height:28px;min-height:0;padding:0;background:none;display:grid;place-items:center}
+.dots button::after{content:"";width:10px;height:10px;border-radius:50%;background:#5a5a5e}
+.dots button.on::after{background:#fff}
+.x{position:absolute;left:50%;top:calc(50% + var(--cw) / 2 + (40px + var(--close-gap)) * .85);transform:translateX(-50%);width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#fff;display:grid;place-items:center}
+.x svg{width:39.6px;height:39.6px}
+.face{position:absolute;inset:0;container-type:inline-size;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;border-radius:2cqw;overflow:hidden;color:#111;background:linear-gradient(135deg,#f1f1f1,#e6e6e8);box-shadow:0 0 0 1px rgba(0,0,0,.06) inset}
+.abs{position:absolute}
+.wmk{position:absolute;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.wmk span{transform:rotate(-18deg);border:.8cqw solid rgba(214,32,32,.75);border-radius:1.5cqw;padding:1cqw 3cqw;font:800 9cqw/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em;color:rgba(214,32,32,.75);white-space:nowrap;background:rgba(255,255,255,.35)}
+.wm{left:5.3cqw;top:4.4cqw;display:flex;align-items:center;gap:2.4cqw;font-family:"HelveticaNeue-Light","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:9.4cqw;font-weight:300;letter-spacing:-.01em;line-height:1}
+.wm svg{width:7cqw;height:7cqw;flex:none}
+.tr{right:2.5cqw;top:2.6cqw;text-align:right;font-size:1.9cqw;line-height:1.3;font-weight:400}
+.vt{right:1.9cqw;top:26cqw;width:24cqw;text-align:center}
+.vt small{display:block;font-size:1.6cqw;font-weight:400;white-space:nowrap}
+.vt b{display:block;font-size:3.7cqw;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.box{right:3.4cqw;width:21cqw;border:.3cqw solid #8b8d93;border-radius:1.4cqw;background:#f3f3f3;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ver{bottom:10cqw;height:17.5cqw;gap:.6cqw;font-size:1.7cqw;font-weight:400}
+.ver svg{width:8cqw;height:8cqw}
+.ver span:last-child{font-size:3.4cqw;font-weight:300;letter-spacing:-.02em}
+.prt{bottom:2cqw;height:8cqw;flex-direction:row;gap:2.4cqw}
+.prt svg,.solo svg{width:5.4cqw;height:5.4cqw}
+.solo{right:27cqw;bottom:3.3cqw}
+.who{left:5.5cqw;bottom:4.5cqw;font-size:3.3cqw;line-height:1.45}
+.who .num{font-size:4.4cqw;font-variant-numeric:tabular-nums;letter-spacing:0;margin-bottom:.6cqw}
+.who div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60cqw}
+.stripe{left:0;right:0;top:8cqw;height:13cqw;background:#2b2c31}
+.bdet{margin:0;left:5.5cqw;top:26cqw;right:44cqw;display:grid;grid-template-columns:auto 1fr;gap:1.2cqw 3cqw;font-size:2.9cqw}
+.bdet dt{color:#111}.bdet dd{margin:0;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{right:5cqw;top:26cqw;width:36cqw;background:#fff;border-radius:2cqw;padding:2cqw 2cqw 1cqw;text-align:center}
+.bar svg{width:100%;height:16cqw;display:block}
+.bar small{font-size:2.2cqw;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.bnote{left:5.5cqw;right:5.5cqw;bottom:5cqw;display:flex;justify-content:space-between;align-items:center;font-size:2.2cqw;color:#111}
+.bnote .wm2{display:flex;gap:1.2cqw;align-items:center;font-weight:300;font-size:3cqw;color:#111}
+.bnote svg{width:4.4cqw;height:4.4cqw}
+.hint{color:var(--mute);font-size:14px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.scrim.open{display:flex}
+/* keep the portrait layout when a phone is turned sideways */
+html.land{--cw:min(52vw,calc((100vh - 48px) * 1.586),760px);--control-gap:max(0px,calc(46vw - var(--cw) / 2 - 100px))}
+html.land body{overflow:hidden}
+html.land .app,html.land .scrim{position:fixed;top:50%;left:50%;right:auto;bottom:auto;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(var(--rot,-90deg))}
+html.land .app{top:calc(50% - 1vh)}
+html.land .sheet{max-height:88vw}
+.sheet{width:min(100%,480px);max-height:88dvh;overflow-y:auto;background:var(--sheet);border-radius:24px 24px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);display:grid;grid-template-columns:1fr 1fr;gap:12px;-webkit-user-select:text;user-select:text}
+.sheet h2,.sheet .full{grid-column:1/-1}
+.sheet h2{margin:0;font-size:20px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);width:100%}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.student-view{position:fixed;inset:0;z-index:8;display:none;height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#f4f4f4;color:#111;font-family:Arial,sans-serif;-webkit-user-select:text;user-select:text}
+.student-view.open{display:block}
+html.student-open{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto}
+html.student-open body{height:auto;min-height:100%;overflow:visible}
+html.student-open.land{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+html.student-open.land body{height:auto;min-height:100%;overflow:visible}
+html.student-open .app{display:none}
+html.student-open .student-view.open{position:relative;inset:auto;display:block;width:100%;height:auto;min-height:100dvh;overflow:visible;touch-action:auto}
+.student-head{position:fixed;top:0;left:0;right:0;z-index:20;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 13px 0;background:#16a5bb;color:#fff;display:flex;align-items:center;gap:16px;font-size:20px;font-weight:700;letter-spacing:.01em}
+.student-close{width:24px;height:36px;padding:0;min-height:0;background:transparent;color:#fff;border-radius:0;font:700 31px/1 Arial,sans-serif;display:grid;place-items:center}
+.student-card{position:relative;margin:calc(66px + env(safe-area-inset-top)) 10px 0;padding:13px 17px 16px;min-height:181px;border-radius:6px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.14)}
+.student-title{font-size:18px;font-weight:700;margin:0 0 8px}
+.student-valid{position:absolute;right:24px;top:12px;text-align:right}
+.student-valid small{display:block;font-size:9px;white-space:nowrap}
+.student-valid strong{display:block;font-size:20px;font-weight:400;line-height:1.3}
+.student-names{font-size:18px;line-height:1.35}
+.student-birth{margin-top:5px;font-size:14px}
+.student-verified{position:absolute;right:17px;top:47px;width:107px;height:78px;border:1px solid #888;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff}
+.student-verified small{font-size:10px}
+.student-verified svg{width:88px;height:54px}
+.student-note{margin:18px 0 0;font-size:11px;line-height:1.3;max-width:330px}
+.student-image-card{display:block;width:calc(100% - 20px);height:auto;margin:12px 10px 20px;border-radius:0;background:transparent;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.ring{animation-duration:6s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#2346ff"/><path d="M11 8v16h11" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="10" r="3" fill="#ff6a4d"/></symbol>
+  <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="#111" stroke-width="2"/><path d="M5 10h14" stroke="#111" stroke-width="2"/><circle cx="9" cy="13.5" r="1.2" fill="#111"/><circle cx="15" cy="13.5" r="1.2" fill="#111"/><path d="M8 17l-2 4M16 17l2 4" stroke="#111" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M12 5.5V19" stroke="#111" stroke-width="2"/></symbol>
+  <symbol id="bus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#2346ff" stroke-width="2"/><rect x="7.5" y="7" width="9" height="9" rx="2" fill="#2346ff"/><rect x="9" y="8.5" width="6" height="3" rx=".6" fill="#fff"/><circle cx="9.7" cy="14" r=".9" fill="#fff"/><circle cx="14.3" cy="14" r=".9" fill="#fff"/></symbol>
+</svg>
+
+<div class="app">
+  <main class="pager" id="pager" aria-label="Card pages">
+    <div class="slide on"><div class="holder"><div class="card" tabindex="0" aria-label="BoringPage image, click for the next page, hold to edit">
+      <section class="face front">
+        <img class="page-image" src="BooringPage_upscaled.png" alt="Mecenat student discount card">
+        <div class="abs ring" role="button" tabindex="0" aria-label="Open student details"></div>
+        <div class="card-codes"><span class="field-id" data-field="id"></span><span class="field-first" data-field="first"></span><span class="field-surname" data-field="last"></span><span class="card-number" data-field="digits"></span></div>
+      </section>
+    </div></div></div>
+    <div class="slide"><div class="holder"><div class="card" tabindex="0" aria-label="Moosenat photo, click to return to the first page, hold to edit">
+      <section class="face back">
+        <img class="page-image" src="Moosenat_upscaled3.png" alt="Moosenat event photo">
+        <div class="abs ring" role="button" tabindex="0" aria-label="Open student details"></div>
+        <div class="card-codes"><span class="field-id" data-field="id"></span><span class="field-first" data-field="first"></span><span class="field-surname" data-field="last"></span><span class="card-number" data-field="digits"></span></div>
+      </section>
+    </div></div></div>
+  </main>
+  <div class="pv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14 7v10" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/></svg><span>Valid thru <span id="pValid"></span></span></div>
+  <div class="dots" id="dots"><button aria-label="Page 1" class="on"></button><button aria-label="Page 2"></button></div>
+  <button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+</div>
+
+<section class="student-view" id="studentView" aria-label="Student card details" aria-hidden="true">
+  <header class="student-head">
+    <button class="student-close" id="studentClose" type="button" aria-label="Back to card">×</button>
+    <span>Teknologkåren vid LTH</span>
+  </header>
+  <article class="student-card">
+    <h1 class="student-title">STUDENT</h1>
+    <div class="student-valid"><small>DISCOUNTS VALID THRU</small><strong>2027-02-10</strong></div>
+    <div class="student-names"><div id="studentSurname"></div><div id="studentFirst"></div></div>
+    <div class="student-birth">2003-06-01</div>
+    <div class="student-verified"><small>VERIFIED BY</small><svg viewBox="0 0 100 62" role="img" aria-label="Mecenat verified">
+      <rect x="2" y="2" width="51" height="36" rx="5" fill="none" stroke="#00a6bc" stroke-width="4"/><rect x="8" y="8" width="39" height="24" rx="2" fill="none" stroke="#00a6bc" stroke-width="3"/>
+      <path d="M62 4v34M72 4v34M83 4v34M94 4v34" stroke="#00a6bc" stroke-width="4"/>
+      <text x="2" y="59" fill="#555" font-family="Arial,sans-serif" font-size="19" font-weight="300">Mecenat</text>
+    </svg></div>
+    <p class="student-note">The holder of this card is a student and is entitled to student discounts.</p>
+  </article>
+  <img class="student-image-card" src="veriPage3.png" alt="Validity information and student details">
+</section>
+
+<div class="scrim" id="scrim">
+  <form class="sheet" id="form">
+    <h2>Edit card</h2>
+    <label>ID<input id="i_id" autocomplete="off"></label>
+    <label>First name<input id="i_first" autocomplete="off"></label>
+    <label>Surname<input id="i_last" autocomplete="off"></label>
+    <label class="full">Digits<input id="i_digits" autocomplete="off" inputmode="numeric"></label>
+    <div class="row full"><button type="button" class="ghost" id="reset">Reset</button><span style="flex:1"></span><button type="button" class="ghost" id="cancel">Cancel</button><button type="submit">Save</button></div>
+  </form>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = "lumen-card-v3";
+const FIELDS = ["id","first","last","digits"];
+const DEF = {id:"2000-01-01",first:"First name",last:"Surname",digits:"9752 2382 6447 4609"};
+let data = {...DEF};
+try {
+  const stored = JSON.parse(localStorage.getItem(KEY) || "{}");
+  Object.assign(data, stored);
+  if (localStorage.getItem("lumen-defaults-v1") !== "done") {
+    data.id = DEF.id;
+    data.digits = DEF.digits;
+    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem("lumen-defaults-v1", "done");
+  }
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+
+function render() {
+  $("pValid").textContent = "2027-02-10";
+  data.digits = formatDigits(data.digits);
+  document.querySelectorAll("[data-field]").forEach(el => { el.textContent = data[el.dataset.field] || ""; });
+  $("studentSurname").textContent = data.last || "";
+  $("studentFirst").textContent = data.first || "";
+}
+
+function formatDigits(value) {
+  return String(value || "").replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
+}
+
+function drawBarcode(s) {
+  let seed = 7; for (const c of s) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  let x = 4, out = "";
+  while (x < 194) { const w = 1 + Math.floor(rnd() * 3); out += `<rect x="${x}" y="0" width="${w}" height="70" fill="#11131a"/>`; x += w + 1 + Math.floor(rnd() * 3); }
+  $("barcode").innerHTML = out;
+}
+
+
+/* lock to portrait: on a phone turned sideways, turn the layout back */
+const LAND = matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 600px)");
+let rot = 0;
+function lock() {
+  const o = typeof window.orientation === "number" ? window.orientation : 90;
+  rot = LAND.matches ? (o === -90 ? 90 : -90) : 0;
+  document.documentElement.classList.toggle("land", rot !== 0);
+  document.documentElement.style.setProperty("--rot", rot + "deg");
+}
+lock();
+LAND.addEventListener("change", lock);
+addEventListener("orientationchange", lock);
+addEventListener("resize", lock);
+
+const scrim = $("scrim"), studentView = $("studentView");
+let detailTrigger = null;
+function openStudentView(trigger) {
+  detailTrigger = trigger;
+  render();
+  studentView.classList.add("open");
+  document.documentElement.classList.add("student-open");
+  studentView.setAttribute("aria-hidden", "false");
+  window.scrollTo(0, 0);
+  $("studentClose").focus();
+}
+function closeStudentView() {
+  studentView.classList.remove("open");
+  document.documentElement.classList.remove("student-open");
+  studentView.setAttribute("aria-hidden", "true");
+  window.scrollTo(0, 0);
+  detailTrigger?.focus();
+}
+$("studentClose").addEventListener("click", closeStudentView);
+document.querySelectorAll(".ring").forEach(ring => {
+  let start = null;
+  ring.addEventListener("pointerdown", e => { start = {x:e.clientX,y:e.clientY}; });
+  ring.addEventListener("pointerup", e => {
+    if (!start) return;
+    const tapped = Math.hypot(e.clientX - start.x, e.clientY - start.y) < 16;
+    start = null;
+    if (tapped) { e.preventDefault(); openStudentView(ring); }
+  });
+  ring.addEventListener("pointercancel", () => { start = null; });
+  ring.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openStudentView(ring); }
+  });
+});
+/* pager: a swipe switches page instantly, nothing slides */
+const pager = $("pager"), dots = [...$("dots").children], slides = [...pager.children];
+let cur = 0, swiped = false, sx = null, sy = 0;
+const go = i => {
+  cur = i;
+  slides.forEach((s, k) => s.classList.toggle("on", k === i));
+  dots.forEach((d, k) => d.classList.toggle("on", k === i));
+  const rings = slides[i].querySelectorAll(".ring");
+  rings.forEach(ring => { ring.style.animation = "none"; });
+  void slides[i].offsetWidth;
+  rings.forEach(ring => { ring.style.animation = ""; });
+};
+const page = () => cur;
+pager.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; swiped = false; });
+pager.addEventListener("pointermove", e => {
+  if (sx === null || swiped) return;
+  const dx = rot === 0 ? e.clientX - sx : rot === 90 ? e.clientY - sy : sy - e.clientY;
+  if (Math.abs(dx) > 40) { swiped = true; clearTimeout(hold); go((cur + (dx < 0 ? 1 : -1) + slides.length) % slides.length); }
+});
+["pointerup", "pointercancel"].forEach(ev => pager.addEventListener(ev, () => { sx = null; }));
+dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+$("close").addEventListener("click", () => go(0));
+document.addEventListener("keydown", e => {
+  if (studentView.classList.contains("open")) {
+    if (e.key === "Escape") closeStudentView();
+    return;
+  }
+  if (scrim.classList.contains("open")) return;
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(0);
+});
+
+/* click a card for the next page; hold it for 0.6 s to edit */
+let hold = null;
+document.querySelectorAll(".card").forEach(c => {
+  c.addEventListener("pointerdown", () => { hold = setTimeout(openEdit, 600); });
+  ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(ev => c.addEventListener(ev, e => { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) clearTimeout(hold); }));
+  c.addEventListener("contextmenu", e => e.preventDefault());
+  c.addEventListener("keydown", e => { if (e.key === "e") openEdit(); });
+});
+
+/* edit sheet */
+const fill = src => FIELDS.forEach(k => { $("i_" + k).value = src[k]; });
+function openEdit() { fill(data); scrim.classList.add("open"); }
+$("i_digits").addEventListener("input", e => {
+  const input = e.currentTarget, cursor = input.selectionStart;
+  const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, "").length;
+  input.value = formatDigits(input.value);
+  const nextCursor = digitsBeforeCursor + Math.floor(Math.max(0, digitsBeforeCursor - 1) / 4);
+  input.setSelectionRange(nextCursor, nextCursor);
+});
+$("cancel").addEventListener("click", () => scrim.classList.remove("open"));
+$("reset").addEventListener("click", () => fill(DEF));
+scrim.addEventListener("click", e => { if (e.target === scrim) scrim.classList.remove("open"); });
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  FIELDS.forEach(k => { data[k] = $("i_" + k).value.trim() || DEF[k]; });
+  save(); render(); scrim.classList.remove("open");
+});
+
+render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+}
+</script>
+</body>
+</html>
