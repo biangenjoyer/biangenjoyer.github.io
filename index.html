@@ -21,7 +21,7 @@ PICTURE: the card itself, turned upright, two pages you swipe between.
 COLOUR and TYPE: grey card #ececec, ink #111, Lumen cobalt #2346ff and coral #ff6a4d; Helvetica Neue on the card, light wordmark.
 LAYOUT: black screen, upright card centred, page dots and a round close button below.
 */
-:root{--cw:min(52dvh,calc((100vw - 48px) * 1.586),760px);--control-gap:max(0px,calc(46dvh - var(--cw) / 2 - 100px));--close-gap:calc(var(--control-gap) + var(--control-gap) / 2 - var(--control-gap) / 10);color-scheme:dark;--bg:#000;--ink:#f2f2f4;--mute:#8e8e96;--sheet:#1c1c1f;--line:#3a3a40;--blue:#2346ff;--coral:#ff6a4d}
+:root{--cw:min(60dvh,calc((100vw - 32px) * 1.586),820px);--control-gap:max(0px,calc(46dvh - var(--cw) / 2 - 100px));--close-gap:calc(var(--control-gap) + var(--control-gap) / 2 - var(--control-gap) / 10);color-scheme:dark;--bg:#000;--ink:#f2f2f4;--mute:#8e8e96;--sheet:#1c1c1f;--line:#3a3a40;--blue:#2346ff;--coral:#ff6a4d}
 
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -98,7 +98,7 @@ button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid v
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
 .scrim.open{display:flex}
 /* keep the portrait layout when a phone is turned sideways */
-html.land{--cw:min(52vw,calc((100vh - 48px) * 1.586),760px);--control-gap:max(0px,calc(46vw - var(--cw) / 2 - 100px))}
+html.land{--cw:min(60vw,calc((100vh - 32px) * 1.586),820px);--control-gap:max(0px,calc(46vw - var(--cw) / 2 - 100px))}
 html.land body{overflow:hidden}
 html.land .app,html.land .scrim{position:fixed;top:50%;left:50%;right:auto;bottom:auto;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(var(--rot,-90deg))}
 html.land .app{top:calc(50% - 1vh)}
@@ -111,8 +111,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .row{display:flex;gap:10px;justify-content:flex-end}
 .student-view{position:fixed;inset:0;z-index:8;display:none;height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#f4f4f4;color:#111;font-family:Arial,sans-serif;-webkit-user-select:text;user-select:text}
 .student-view.open{display:block}
-html.student-open{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto}
-html.student-open body{height:auto;min-height:100%;overflow:visible}
+html.student-open{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;background:#f4f4f4}
+html.student-open body{height:auto;min-height:100%;overflow:visible;background:#f4f4f4}
 html.student-open.land{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 html.student-open.land body{height:auto;min-height:100%;overflow:visible}
 html.student-open .app{display:none}
@@ -130,7 +130,16 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
 .student-verified small{font-size:10px}
 .student-verified svg{width:88px;height:54px}
 .student-note{margin:18px 0 0;font-size:11px;line-height:1.3;max-width:330px}
-.student-image-card{display:block;width:calc(100% - 20px);height:auto;margin:12px 10px 20px;border-radius:0;background:transparent;box-shadow:none}
+.student-panels{display:grid;gap:12px;margin:12px 10px 20px}
+.validity-box,.student-data-box{border-radius:6px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.14);overflow:hidden}
+.validity-box{padding:10px 17px}
+.valid-row{min-height:46px;display:grid;grid-template-columns:46px 1fr;align-items:center;gap:12px;font-size:13px}
+.valid-row img{width:44px;height:38px;object-fit:contain}
+.student-data-box{padding:0 0 10px}
+.data-row{min-height:31px;padding:5px 16px;display:grid;grid-template-columns:39% 1fr;align-items:center;border-bottom:1px solid #e3e3e3;gap:8px}
+.data-row strong{font-size:9px;font-weight:700}
+.data-row span{font-size:12px}
+.student-data-logo{display:block;width:40px;height:auto;margin:10px auto 0}
 @media(prefers-reduced-motion:reduce){.ring{animation-duration:6s}}
 </style>
 </head>
@@ -181,7 +190,22 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
     </svg></div>
     <p class="student-note">The holder of this card is a student and is entitled to student discounts.</p>
   </article>
-  <img class="student-image-card" src="veriPage3.png" alt="Validity information and student details">
+  <div class="student-panels">
+    <section class="validity-box" aria-label="Transit and student discount validity">
+      <div class="valid-row"><img src="sj.png" alt="SJ"><span>Valid thru 2027-02-10</span></div>
+      <div class="valid-row"><img src="nn.png" alt="Student discounts"><span>Valid thru 2027-02-10</span></div>
+      <div class="valid-row"><img src="sl.png" alt="SL"><span>Valid thru 2027-02-10</span></div>
+    </section>
+    <section class="student-data-box" aria-label="Student details">
+      <div class="data-row"><strong>STUDENT ID</strong><span>07434770</span></div>
+      <div class="data-row"><strong>LÄROSÄTE</strong><span>Lunds Tekniska Högskola</span></div>
+      <div class="data-row"><strong>TERMIN</strong><span>HT 26</span></div>
+      <div class="data-row"><strong>STUDENTKÅR</strong><span>Teknologkåren vid LTH</span></div>
+      <div class="data-row"><strong>VALKOD</strong><span>733144</span></div>
+      <div class="data-row"><strong>SEKTION</strong><span>D</span></div>
+      <img class="student-data-logo" src="data.png" alt="D section emblem">
+    </section>
+  </div>
 </section>
 
 <div class="scrim" id="scrim">

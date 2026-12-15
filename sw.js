@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when you change any file.
-const VERSION = "lumen-v64";
+const VERSION = "lumen-v65";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,10 @@ const SHELL = [
   "./icons/icon-512.png",
   "./BooringPage_upscaled.png",
   "./Moosenat_upscaled3.png",
-  "./veriPage3.png"
+  "./sj.png",
+  "./nn.png",
+  "./sl.png",
+  "./data.png"
 ];
 
 self.addEventListener("install", e => {
