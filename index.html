@@ -287,7 +287,6 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
     <label>ID<input id="i_id" autocomplete="off"></label>
     <label>First name<input id="i_first" autocomplete="off"></label>
     <label>Surname<input id="i_last" autocomplete="off"></label>
-    <label class="full">Digits<input id="i_digits" autocomplete="off" inputmode="numeric"></label>
     <div class="row full"><button type="button" class="ghost" id="reset">Reset</button><span style="flex:1"></span><button type="button" class="ghost" id="cancel">Cancel</button><button type="submit">Save</button></div>
   </form>
 </div>
@@ -296,6 +295,11 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
 {
 const $ = id => document.getElementById(id);
 const rootElement = document.documentElement;
+let cardDigits = makeCardDigits();
+function makeCardDigits() {
+  const suffix = Array.from({length:8}, () => Math.floor(Math.random() * 10)).join("");
+  return `9752 2382 ${suffix.slice(0,4)} ${suffix.slice(4)}`;
+}
 function showRootView(view, push = true) {
   rootElement.classList.toggle("m-open", view === "m");
   rootElement.classList.toggle("s-open", view === "s");
@@ -320,7 +324,11 @@ function closeCookiePage() {
 const initialView = ["m","s"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
 history.replaceState({...history.state,rootView:initialView}, "", location.href);
 showRootView(initialView, false);
-$("launchM").addEventListener("click", () => showRootView("m"));
+$("launchM").addEventListener("click", () => {
+  cardDigits = makeCardDigits();
+  render();
+  showRootView("m");
+});
 $("launchS").addEventListener("click", () => showRootView("s"));
 $("sBack").addEventListener("click", () => {
   showRootView("home", false);
@@ -334,31 +342,31 @@ addEventListener("popstate", e => {
   showRootView(e.state?.rootView || "home", false);
 });
 const KEY = "lumen-card-v3";
-const FIELDS = ["id","first","last","digits"];
-const DEF = {id:"2000-01-01",first:"First name",last:"Surname",digits:"9752 2382 6447 4609"};
+const FIELDS = ["id","first","last"];
+const DEF = {id:"2000-01-01",first:"First name",last:"Surname"};
 let data = {...DEF};
 try {
   const stored = JSON.parse(localStorage.getItem(KEY) || "{}");
   Object.assign(data, stored);
+  const hadStoredDigits = Object.prototype.hasOwnProperty.call(stored, "digits");
+  delete data.digits;
+  let migratedDefaults = false;
   if (localStorage.getItem("lumen-defaults-v1") !== "done") {
     data.id = DEF.id;
-    data.digits = DEF.digits;
-    localStorage.setItem(KEY, JSON.stringify(data));
     localStorage.setItem("lumen-defaults-v1", "done");
+    migratedDefaults = true;
   }
+  if (hadStoredDigits || migratedDefaults) localStorage.setItem(KEY, JSON.stringify(data));
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
 
 function render() {
   $("pValid").textContent = "2027-02-10";
-  data.digits = formatDigits(data.digits);
-  document.querySelectorAll("[data-field]").forEach(el => { el.textContent = data[el.dataset.field] || ""; });
+  document.querySelectorAll("[data-field]").forEach(el => {
+    el.textContent = el.dataset.field === "digits" ? cardDigits : (data[el.dataset.field] || "");
+  });
   $("studentSurname").textContent = data.last || "";
   $("studentFirst").textContent = data.first || "";
-}
-
-function formatDigits(value) {
-  return String(value || "").replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
 }
 
 function drawBarcode(s) {
@@ -461,13 +469,6 @@ document.addEventListener("keydown", e => {
 const fill = src => FIELDS.forEach(k => { $("i_" + k).value = src[k]; });
 function openEdit() { fill(data); scrim.classList.add("open"); }
 $("homeSettings").addEventListener("click", openEdit);
-$("i_digits").addEventListener("input", e => {
-  const input = e.currentTarget, cursor = input.selectionStart;
-  const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, "").length;
-  input.value = formatDigits(input.value);
-  const nextCursor = digitsBeforeCursor + Math.floor(Math.max(0, digitsBeforeCursor - 1) / 4);
-  input.setSelectionRange(nextCursor, nextCursor);
-});
 $("cancel").addEventListener("click", () => scrim.classList.remove("open"));
 $("reset").addEventListener("click", () => fill(DEF));
 scrim.addEventListener("click", e => { if (e.target === scrim) scrim.classList.remove("open"); });

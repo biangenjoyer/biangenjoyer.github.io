@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when you change any file.
-const VERSION = "lumen-v69";
+const VERSION = "lumen-v70";
 const SHELL = [
   "./",
   "./index.html",
