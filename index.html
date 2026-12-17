@@ -26,7 +26,23 @@ LAYOUT: black screen, upright card centred, page dots and a round close button b
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-.app{position:relative;top:-1vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.app{position:relative;top:-1vh;height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center}
+html.m-open .app{display:flex}
+.home-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:#f4f4f4;color:#111;font-family:Arial,sans-serif}
+.home-screen h1{margin:0 0 28px;font-size:26px;font-weight:700}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,520px)}
+.home-tile{min-height:170px;padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:18px;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.12);font:700 18px/1.2 Arial,sans-serif}
+.home-tile img{width:88px;height:88px;object-fit:contain}
+.home-tile:active{transform:scale(.98)}
+.s-app{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;background:#f4f4f4;color:#111;font-family:Arial,sans-serif}
+html.m-open .home-screen{display:none}
+html.s-open .home-screen{display:none}
+html.s-open .s-app{display:flex}
+.s-app-head{width:100%;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:14px;background:#16a5bb;color:#fff;font-size:20px;font-weight:700}
+.s-app-head button{width:34px;height:38px;min-height:0;padding:0;background:transparent;color:#fff;font:400 30px/1 Arial,sans-serif}
+.s-app-body{flex:1;display:grid;place-items:center;width:100%;padding:24px}
+.s-app-body img{width:min(42vw,180px);height:auto;object-fit:contain}
+.s-app-body h1{margin:14px 0 0;font-size:26px}
 .pager{flex:none;height:var(--cw);width:100%;display:grid;place-items:center;touch-action:none}
 .slide{grid-area:1/1;display:none;place-items:center}
 .slide.on{display:grid}
@@ -151,6 +167,23 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
   <symbol id="bus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#2346ff" stroke-width="2"/><rect x="7.5" y="7" width="9" height="9" rx="2" fill="#2346ff"/><rect x="9" y="8.5" width="6" height="3" rx=".6" fill="#fff"/><circle cx="9.7" cy="14" r=".9" fill="#fff"/><circle cx="14.3" cy="14" r=".9" fill="#fff"/></symbol>
 </svg>
 
+<section class="home-screen" id="homeScreen" aria-label="Choose an app">
+  <h1>Choose an app</h1>
+  <div class="home-grid">
+    <button class="home-tile" id="launchM" type="button" aria-label="Open M, Mecenat">
+      <img src="mecenat.png" alt="Mecenat logo"><span>M</span>
+    </button>
+    <button class="home-tile" id="launchS" type="button" aria-label="Open S">
+      <img src="stuk.png" alt="S logo"><span>S</span>
+    </button>
+  </div>
+</section>
+
+<section class="s-app" id="sApp" aria-label="S app" aria-hidden="true">
+  <header class="s-app-head"><button id="sBack" type="button" aria-label="Back to app selection">‹</button><span>S</span></header>
+  <div class="s-app-body"><div><img src="stuk.png" alt="S logo"><h1>S</h1></div></div>
+</section>
+
 <div class="app">
   <main class="pager" id="pager" aria-label="Card pages">
     <div class="slide on"><div class="holder"><div class="card" tabindex="0" aria-label="BoringPage image, click for the next page, hold to edit">
@@ -222,6 +255,31 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
 <script>
 {
 const $ = id => document.getElementById(id);
+const rootElement = document.documentElement;
+function showRootView(view, push = true) {
+  rootElement.classList.toggle("m-open", view === "m");
+  rootElement.classList.toggle("s-open", view === "s");
+  $("sApp").setAttribute("aria-hidden", view !== "s");
+  if (push) {
+    const url = new URL(location.href);
+    url.hash = view === "home" ? "" : view;
+    history.pushState({rootView:view}, "", url);
+  }
+}
+const initialView = ["m","s"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+history.replaceState({...history.state,rootView:initialView}, "", location.href);
+showRootView(initialView, false);
+$("launchM").addEventListener("click", () => showRootView("m"));
+$("launchS").addEventListener("click", () => showRootView("s"));
+$("sBack").addEventListener("click", () => {
+  showRootView("home", false);
+  const url = new URL(location.href); url.hash = "";
+  history.replaceState({rootView:"home"}, "", url);
+});
+addEventListener("popstate", e => {
+  if (studentView.classList.contains("open")) closeStudentView();
+  showRootView(e.state?.rootView || "home", false);
+});
 const KEY = "lumen-card-v3";
 const FIELDS = ["id","first","last","digits"];
 const DEF = {id:"2000-01-01",first:"First name",last:"Surname",digits:"9752 2382 6447 4609"};
@@ -331,6 +389,10 @@ $("close").addEventListener("click", () => go(0));
 document.addEventListener("keydown", e => {
   if (studentView.classList.contains("open")) {
     if (e.key === "Escape") closeStudentView();
+    return;
+  }
+  if (rootElement.classList.contains("s-open")) {
+    if (e.key === "Escape") showRootView("home");
     return;
   }
   if (scrim.classList.contains("open")) return;
