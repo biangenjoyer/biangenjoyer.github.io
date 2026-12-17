@@ -29,11 +29,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system
 .app{position:relative;top:-1vh;height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center}
 html.m-open .app{display:flex}
 .home-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:#f4f4f4;color:#111;font-family:Arial,sans-serif}
-.home-screen h1{margin:0 0 28px;font-size:26px;font-weight:700}
 .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,520px)}
-.home-tile{min-height:170px;padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:18px;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.12);font:700 18px/1.2 Arial,sans-serif}
-.home-tile img{width:88px;height:88px;object-fit:contain}
+.home-tile{min-height:154px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.home-tile img{width:96px;height:96px;object-fit:contain}
 .home-tile:active{transform:scale(.98)}
+.home-settings{margin-top:24px;padding:12px 18px;border:1px solid #d5d5d5;border-radius:999px;background:#fff;color:#222;font:600 15px/1.2 Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .s-app{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;background:#f4f4f4;color:#111;font-family:Arial,sans-serif}
 html.m-open .home-screen{display:none}
 html.s-open .home-screen{display:none}
@@ -47,7 +47,7 @@ html.s-open .s-app{display:flex}
 .slide{grid-area:1/1;display:none;place-items:center}
 .slide.on{display:grid}
 .holder{position:relative;width:calc(var(--cw) / 1.586);height:var(--cw)}
-.card{cursor:pointer;position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:1.586;transform:translate(-50%,-50%) rotate(90deg);-webkit-touch-callout:none}
+.card{cursor:default;position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:1.586;transform:translate(-50%,-50%) rotate(90deg);-webkit-touch-callout:none}
 .page-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ring{left:86cqw;top:48cqw;width:22.7cqw;height:22.7cqw;margin:-11.35cqw 0 0 -11.35cqw;border-radius:50%;border:2.2cqw solid rgba(255,138,40,.6);display:grid;place-items:center;opacity:0;animation:pulse 2.25s ease-out .1s infinite backwards;pointer-events:auto;cursor:pointer;z-index:2}
 .ring::after{content:"";width:9cqw;height:9cqw;border-radius:50%;border:2.2cqw solid rgba(255,138,40,.6)}
@@ -111,7 +111,7 @@ html.s-open .s-app{display:flex}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
 button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:60}
 .scrim.open{display:flex}
 /* keep the portrait layout when a phone is turned sideways */
 html.land{--cw:min(60vw,calc((100vh - 32px) * 1.586),820px);--control-gap:max(0px,calc(46vw - var(--cw) / 2 - 100px))}
@@ -168,15 +168,15 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
 </svg>
 
 <section class="home-screen" id="homeScreen" aria-label="Choose an app">
-  <h1>Choose an app</h1>
   <div class="home-grid">
     <button class="home-tile" id="launchM" type="button" aria-label="Open M, Mecenat">
-      <img src="mecenat.png" alt="Mecenat logo"><span>M</span>
+      <img src="mecenat.png" alt="Mecenat logo">
     </button>
     <button class="home-tile" id="launchS" type="button" aria-label="Open S">
-      <img src="stuk.png" alt="S logo"><span>S</span>
+      <img src="stuk.png" alt="S logo">
     </button>
   </div>
+  <button class="home-settings" id="homeSettings" type="button">Settings</button>
 </section>
 
 <section class="s-app" id="sApp" aria-label="S app" aria-hidden="true">
@@ -186,14 +186,14 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
 
 <div class="app">
   <main class="pager" id="pager" aria-label="Card pages">
-    <div class="slide on"><div class="holder"><div class="card" tabindex="0" aria-label="BoringPage image, click for the next page, hold to edit">
+    <div class="slide on"><div class="holder"><div class="card" tabindex="0" aria-label="BoringPage image, swipe to change page">
       <section class="face front">
         <img class="page-image" src="BooringPage_upscaled.png" alt="Mecenat student discount card">
         <div class="abs ring" role="button" tabindex="0" aria-label="Open student details"></div>
         <div class="card-codes"><span class="field-id" data-field="id"></span><span class="field-first" data-field="first"></span><span class="field-surname" data-field="last"></span><span class="card-number" data-field="digits"></span></div>
       </section>
     </div></div></div>
-    <div class="slide"><div class="holder"><div class="card" tabindex="0" aria-label="Moosenat photo, click to return to the first page, hold to edit">
+    <div class="slide"><div class="holder"><div class="card" tabindex="0" aria-label="Moosenat photo, swipe to change page">
       <section class="face back">
         <img class="page-image" src="Moosenat_upscaled3.png" alt="Moosenat event photo">
         <div class="abs ring" role="button" tabindex="0" aria-label="Open student details"></div>
@@ -381,7 +381,7 @@ pager.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; swi
 pager.addEventListener("pointermove", e => {
   if (sx === null || swiped) return;
   const dx = rot === 0 ? e.clientX - sx : rot === 90 ? e.clientY - sy : sy - e.clientY;
-  if (Math.abs(dx) > 40) { swiped = true; clearTimeout(hold); go((cur + (dx < 0 ? 1 : -1) + slides.length) % slides.length); }
+  if (Math.abs(dx) > 40) { swiped = true; go((cur + (dx < 0 ? 1 : -1) + slides.length) % slides.length); }
 });
 ["pointerup", "pointercancel"].forEach(ev => pager.addEventListener(ev, () => { sx = null; }));
 dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
@@ -400,18 +400,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") go(0);
 });
 
-/* click a card for the next page; hold it for 0.6 s to edit */
-let hold = null;
-document.querySelectorAll(".card").forEach(c => {
-  c.addEventListener("pointerdown", () => { hold = setTimeout(openEdit, 600); });
-  ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(ev => c.addEventListener(ev, e => { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) clearTimeout(hold); }));
-  c.addEventListener("contextmenu", e => e.preventDefault());
-  c.addEventListener("keydown", e => { if (e.key === "e") openEdit(); });
-});
-
 /* edit sheet */
 const fill = src => FIELDS.forEach(k => { $("i_" + k).value = src[k]; });
 function openEdit() { fill(data); scrim.classList.add("open"); }
+$("homeSettings").addEventListener("click", openEdit);
 $("i_digits").addEventListener("input", e => {
   const input = e.currentTarget, cursor = input.selectionStart;
   const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, "").length;
