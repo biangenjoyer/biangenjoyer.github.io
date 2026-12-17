@@ -21,7 +21,7 @@ PICTURE: the card itself, turned upright, two pages you swipe between.
 COLOUR and TYPE: grey card #ececec, ink #111, Lumen cobalt #2346ff and coral #ff6a4d; Helvetica Neue on the card, light wordmark.
 LAYOUT: black screen, upright card centred, page dots and a round close button below.
 */
-:root{--cw:min(60dvh,calc((100vw - 32px) * 1.586),820px);--control-gap:max(0px,calc(46dvh - var(--cw) / 2 - 100px));--close-gap:calc(var(--control-gap) + var(--control-gap) / 2 - var(--control-gap) / 10);color-scheme:dark;--bg:#000;--ink:#f2f2f4;--mute:#8e8e96;--sheet:#1c1c1f;--line:#3a3a40;--blue:#2346ff;--coral:#ff6a4d}
+:root{--cw:min(64dvh,calc((100vw - 24px) * 1.586),860px);--control-gap:max(0px,calc(46dvh - var(--cw) / 2 - 100px));--close-gap:calc(var(--control-gap) + var(--control-gap) / 2 - var(--control-gap) / 10);color-scheme:dark;--bg:#000;--ink:#f2f2f4;--mute:#8e8e96;--sheet:#1c1c1f;--line:#3a3a40;--blue:#2346ff;--coral:#ff6a4d}
 
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -43,6 +43,20 @@ html.s-open .s-app{display:flex}
 .s-app-body{flex:1;display:grid;place-items:center;width:100%;padding:24px}
 .s-app-body img{width:min(42vw,180px);height:auto;object-fit:contain}
 .s-app-body h1{margin:14px 0 0;font-size:26px}
+.cookie-view{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:#fff;color:#182132;font-family:Arial,sans-serif}
+html.cookie-open .cookie-view{display:flex}
+html.cookie-open .app{display:none}
+.cookie-statusbar{flex:0 0 max(32px,env(safe-area-inset-top));background:#16a5bb}
+.cookie-content{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:40px 28px 20px}
+.cookie-content h1{margin:0 0 20px;font-size:clamp(24px,6vw,30px);font-weight:700;line-height:1.65;letter-spacing:-.02em}
+.cookie-content p{margin:0 0 20px;font-size:clamp(20px,5.7vw,27px);line-height:1.34;letter-spacing:-.015em}
+.cookie-nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;background:#fff;padding:4px 4px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #f0f0f0}
+.cookie-nav button{min-width:0;min-height:72px;padding:4px 1px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:0;background:transparent;color:#182132;font:400 10px/1.1 Arial,sans-serif;white-space:nowrap}
+.cookie-nav svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cookie-nav .nav-home svg{fill:#16a5bb;stroke:#16a5bb}
+.cookie-nav .nav-card svg{width:32px;height:38px}
+.cookie-nav .nav-campaign svg{width:26px;height:26px}
+.cookie-nav .nav-heart svg{width:27px;height:27px}
 .pager{flex:none;height:var(--cw);width:100%;display:grid;place-items:center;touch-action:none}
 .slide{grid-area:1/1;display:none;place-items:center}
 .slide.on{display:grid}
@@ -114,7 +128,7 @@ button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid v
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:60}
 .scrim.open{display:flex}
 /* keep the portrait layout when a phone is turned sideways */
-html.land{--cw:min(60vw,calc((100vh - 32px) * 1.586),820px);--control-gap:max(0px,calc(46vw - var(--cw) / 2 - 100px))}
+html.land{--cw:min(64vw,calc((100vh - 24px) * 1.586),860px);--control-gap:max(0px,calc(46vw - var(--cw) / 2 - 100px))}
 html.land body{overflow:hidden}
 html.land .app,html.land .scrim{position:fixed;top:50%;left:50%;right:auto;bottom:auto;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(var(--rot,-90deg))}
 html.land .app{top:calc(50% - 1vh)}
@@ -241,6 +255,32 @@ html.student-open .student-view.open{position:relative;inset:auto;display:block;
   </div>
 </section>
 
+<section class="cookie-view" id="cookieView" aria-label="Cookie information" aria-hidden="true">
+  <div class="cookie-statusbar" aria-hidden="true"></div>
+  <main class="cookie-content" id="cookieContent">
+    <h1>Vi använder nödvändiga cookies för att vår app ska fungera som den ska.</h1>
+    <p>Du kan också välja att tillåta analys- och marknadsföringscookies. Med dem mäter vi hur appen används, och vi och våra partners, bland annat Google, använder cookies och personuppgifter för personaliserad annonsering.</p>
+    <p>Om du väljer ”Godkänn alla” tillåter du cookies och personuppgifter för analys och annonspersonalisering. Väljer du ”Endast nödvändiga” sätter vi bara cookies som krävs för att plattformen ska fungera. Med ”Anpassa mina val” kan du själv välja vilka typer av cookies du vill tillåta.</p>
+  </main>
+  <nav class="cookie-nav" aria-label="App navigation">
+    <button class="nav-home" id="cookieHome" type="button" aria-label="Hem">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 5 19.5v-9z"/><path d="M9 21v-7h6v7"/></svg><span>HEM</span>
+    </button>
+    <button type="button" aria-label="Utforska">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3"/><path d="M4 17h8M4 21h8M16 14l5 5m-2-7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg><span>UTFORSKA</span>
+    </button>
+    <button class="nav-card" id="cookieKort" type="button" aria-label="Kort">
+      <svg viewBox="0 0 32 38" aria-hidden="true"><rect x="3" y="2" width="26" height="34" rx="2"/><path d="M9 7v24M14 7v24M20 8h5M20 12h5M20 16h5"/></svg><span>KORT</span>
+    </button>
+    <button type="button" aria-label="Kampanjer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.5 2 3.2-.1.9 3 2.8 1.6-.9 3 1.5 2.8-2.2 2.3-.1 3.1-3 .9-1.7 2.7-3-.9-2.8 1.5-2.3-2.2-3.1-.1-.9-3-2.7-1.7.9-3L2 12l2.2-2.3.1-3.1 3-.9L9 3l3 .9z"/><path d="m9 12 2 2 4-4"/></svg><span>KAMPANJER</span>
+    </button>
+    <button type="button" aria-label="Favoriter">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11.2-8.8 11.2S3.2 14 3.2 8.8A4.4 4.4 0 0 1 12 6.6a4.4 4.4 0 0 1 8.8 2.2z"/></svg><span>FAVORITER</span>
+    </button>
+  </nav>
+</section>
+
 <div class="scrim" id="scrim">
   <form class="sheet" id="form">
     <h2>Edit card</h2>
@@ -259,12 +299,23 @@ const rootElement = document.documentElement;
 function showRootView(view, push = true) {
   rootElement.classList.toggle("m-open", view === "m");
   rootElement.classList.toggle("s-open", view === "s");
+  rootElement.classList.remove("cookie-open");
+  $("cookieView").setAttribute("aria-hidden", "true");
   $("sApp").setAttribute("aria-hidden", view !== "s");
   if (push) {
     const url = new URL(location.href);
     url.hash = view === "home" ? "" : view;
     history.pushState({rootView:view}, "", url);
   }
+}
+function openCookiePage() {
+  rootElement.classList.add("cookie-open");
+  $("cookieView").setAttribute("aria-hidden", "false");
+  $("cookieContent").scrollTop = 0;
+}
+function closeCookiePage() {
+  rootElement.classList.remove("cookie-open");
+  $("cookieView").setAttribute("aria-hidden", "true");
 }
 const initialView = ["m","s"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
 history.replaceState({...history.state,rootView:initialView}, "", location.href);
@@ -276,6 +327,8 @@ $("sBack").addEventListener("click", () => {
   const url = new URL(location.href); url.hash = "";
   history.replaceState({rootView:"home"}, "", url);
 });
+$("cookieHome").addEventListener("click", () => showRootView("home"));
+$("cookieKort").addEventListener("click", () => { closeCookiePage(); go(0); });
 addEventListener("popstate", e => {
   if (studentView.classList.contains("open")) closeStudentView();
   showRootView(e.state?.rootView || "home", false);
@@ -385,8 +438,12 @@ pager.addEventListener("pointermove", e => {
 });
 ["pointerup", "pointercancel"].forEach(ev => pager.addEventListener(ev, () => { sx = null; }));
 dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
-$("close").addEventListener("click", () => go(0));
+$("close").addEventListener("click", openCookiePage);
 document.addEventListener("keydown", e => {
+  if (rootElement.classList.contains("cookie-open")) {
+    if (e.key === "Escape") closeCookiePage();
+    return;
+  }
   if (studentView.classList.contains("open")) {
     if (e.key === "Escape") closeStudentView();
     return;
